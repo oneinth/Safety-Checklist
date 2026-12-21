@@ -448,6 +448,7 @@
             <div class="options">
                 <label><input type="radio" name="q5" value="yes" onclick="clearError('q5')"> Yes</label>
                 <label><input type="radio" name="q5" value="no" onclick="clearError('q5')"> No</label>
+                <label><input type="radio" name="q5" value="N/A" onclick="clearError('q5')"> N/A</label>
             </div>
             <div class="error-label-text">⚠️ กรุณาตรวจสอบการระบุตำแหน่งผ่าตัดของผู้ป่วย (marked site)</div>
         </div>
@@ -625,7 +626,7 @@ Pediatric Nursing Department มว.8B
         if (q2.value !== 'yes') failedItems.push("ข้อ 2: สอบถามชื่อ-นามสกุลก่อนผู้ป่วยเคลื่อนย้าย");
         if (q3.value !== 'yes') failedItems.push("ข้อ 3: ผู้ปกครองเซ็นต์ยินยอมให้ผู้ป่วยทำหัตถการ");
         if (q4.value !== 'yes') failedItems.push("ข้อ 4: แพทย์ได้มีการเซ็นต์ยินยอม");
-        if (q5.value !== 'yes') failedItems.push("ข้อ 5: การระบุตำแหน่งผ่าตัดของผู้ป่วย (marked site)");
+        if (q5.value === 'no') failedItems.push("ข้อ 5: การระบุตำแหน่งผ่าตัดของผู้ป่วย (marked site)");
         if (q6.value !== 'yes') failedItems.push("ข้อ 6: ผู้ป่วยได้รับการงดน้ำ-งดอาหาร");
         
         if (q7.value !== 'yes') {
