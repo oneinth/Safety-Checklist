@@ -14,6 +14,7 @@ input{width:100%;padding:11px 14px;border:1px solid #cbd5e1;border-radius:8px;fo
 input:focus{outline:2px solid #14b8a6}
 button{width:100%;margin-top:26px;padding:14px;border:0;border-radius:10px;background:#0f766e;color:#fff;font:inherit;font-size:18px;font-weight:600;cursor:pointer}
 button:disabled{opacity:.6;cursor:wait}
+#thaiDate{margin-top:6px;color:#0f766e;font-weight:600}
 #status{display:none;margin-top:16px;padding:12px;border-radius:8px;font-weight:600;font-size:14px}
 #status.ok{display:block;background:#f0fdf4;color:#166534;border:1px solid #bbf7d0}
 #status.bad{display:block;background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
@@ -25,6 +26,7 @@ button:disabled{opacity:.6;cursor:wait}
   <form id="eegForm">
     <label for="date">วันที่</label>
     <input type="date" id="date" required>
+    <div id="thaiDate"></div>
     <label for="name">ชื่อ-นามสกุล</label>
     <input type="text" id="name" required autocomplete="off">
     <label for="hn">เลข H/N</label>
@@ -34,19 +36,27 @@ button:disabled{opacity:.6;cursor:wait}
   <div id="status" role="status"></div>
 </div>
 <script>
-// วาง URL ของ Web app (ลงท้าย /exec) ตรงนี้
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwFYgpyuQBst7NjG9rRU6HW7LoK8U38q5dax7p2ybLnjh59949mPktbtGOZg-rFzow5/exec';
 
 const $ = id => document.getElementById(id);
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date());
 function show(cls, text) { $('status').className = cls; $('status').textContent = text; }
+
+const MONTHS = ['มค','กพ','มีค','เมย','พค','มิย','กค','สค','กย','ตค','พย','ธค'];
+function thaiDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  return d + ' ' + MONTHS[m - 1] + ' ' + (y + 543);
+}
+const showThaiDate = () => { $('thaiDate').textContent = thaiDate($('date').value); };
+$('date').addEventListener('input', showThaiDate);
 $('date').value = today();
+showThaiDate();
 
 $('eegForm').addEventListener('submit', async e => {
   e.preventDefault();
   const data = { date: $('date').value, name: $('name').value.trim(), hn: $('hn').value.trim() };
   if (!data.name || !data.hn) return show('bad', 'กรุณากรอกข้อมูลให้ครบ');
-  if (!SCRIPT_URL.startsWith('https://')) return show('bad', 'ยังไม่ได้ใส่ URL ของ Google Apps Script จึงยังบันทึกไม่ได้');
 
   $('btn').disabled = true;
   show('ok', 'กำลังบันทึก...');
@@ -59,9 +69,10 @@ $('eegForm').addEventListener('submit', async e => {
     });
     const out = await res.json();
     if (out.result !== 'success') throw new Error(out.message);
-    show('ok', '✅ บันทึกแล้ว: ' + data.name + ' (H/N ' + data.hn + ')');
+    show('ok', '✅ บันทึกแล้ว: ' + data.name + ' (H/N ' + data.hn + ') วันที่ ' + thaiDate(data.date));
     $('eegForm').reset();
     $('date').value = today();
+    showThaiDate();
   } catch (err) {
     console.error(err);
     show('bad', '❌ ยืนยันการบันทึกไม่ได้ กรุณาตรวจใน Google Sheet ก่อนกดบันทึกซ้ำ');
